@@ -1,0 +1,34 @@
+# Virtual environment
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Test data folders (contains personal data)
+李美璇/
+李美璇2/
+楊侑庭/
+簡文宏/
+宗廷/
+
+# Generated files
+*.xls
+*.xlsx
+
+# Claude
+.claude/
