@@ -19,14 +19,7 @@ __pycache__/
 *.swp
 *.swo
 
-# Test data folders (contains personal data)
-李美璇/
-李美璇2/
-楊侑庭/
-簡文宏/
-宗廷/
-
-# Generated files
+# Excel files (may contain personal data)
 *.xls
 *.xlsx
 
