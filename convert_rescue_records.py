@@ -83,10 +83,19 @@ def main():
     print(f"讀取完成，共 {len(df)} 筆記錄")
     print()
 
-    # 步驟 3: 篩選包含申請人的記錄（檢查 EMT1 到 EMT6）
-    emt_columns = ['EMT1', 'EMT2', 'EMT3', 'EMT4', 'EMT5', 'EMT6']
+    # 步驟 3: 篩選包含申請人的記錄
+    # 自動偵測 EMT 欄位格式（新格式：EMT姓名1-6；舊格式：EMT1-6）
+    if 'EMT姓名1' in df.columns:
+        emt_name_cols = ['EMT姓名1', 'EMT姓名2', 'EMT姓名3', 'EMT姓名4', 'EMT姓名5', 'EMT姓名6']
+        emt_pairs = [('EMT姓名1', 'EMT姓名2'), ('EMT姓名3', 'EMT姓名4'), ('EMT姓名5', 'EMT姓名6')]
+        emt_priority_order = ['EMT姓名2', 'EMT姓名1', 'EMT姓名4', 'EMT姓名3', 'EMT姓名6', 'EMT姓名5']
+    else:
+        emt_name_cols = ['EMT1', 'EMT2', 'EMT3', 'EMT4', 'EMT5', 'EMT6']
+        emt_pairs = [('EMT1', 'EMT2'), ('EMT3', 'EMT4'), ('EMT5', 'EMT6')]
+        emt_priority_order = ['EMT2', 'EMT1', 'EMT4', 'EMT3', 'EMT6', 'EMT5']
+
     mask = pd.Series([False] * len(df))
-    for col in emt_columns:
+    for col in emt_name_cols:
         if col in df.columns:
             mask = mask | df[col].astype(str).str.contains(applicant_name, na=False)
     filtered_df = df[mask].copy()
@@ -260,14 +269,12 @@ def main():
             excel_row = row_idx + 4
 
             # 依 EMT 分組找出申請人所在的組別
-            emt_pairs = [('EMT1', 'EMT2'), ('EMT3', 'EMT4'), ('EMT5', 'EMT6')]
             emt_combined = ''
             applicant_partner = ''
 
-            # 先收集所有 EMT 值（優先順序：EMT2 > EMT1 > EMT4 > EMT3 > EMT6 > EMT5）
-            # EMT2 通常是主要救護技術員，當配對夥伴為空時優先配對
+            # 先收集所有 EMT 值
             all_emts = []
-            for col in ['EMT2', 'EMT1', 'EMT4', 'EMT3', 'EMT6', 'EMT5']:
+            for col in emt_priority_order:
                 if col in row.index and pd.notna(row[col]):
                     val = str(row[col]).strip()
                     if val and val != 'nan':
@@ -294,10 +301,11 @@ def main():
                     emt_combined = f"{applicant_name} {applicant_partner}".strip()
                     break
 
-            # 如果都沒找到，使用 EMT1 EMT2
+            # 如果都沒找到，使用第一組 EMT 欄位
             if not emt_combined:
-                val_1 = str(row['EMT1']).strip() if 'EMT1' in row.index and pd.notna(row['EMT1']) else ''
-                val_2 = str(row['EMT2']).strip() if 'EMT2' in row.index and pd.notna(row['EMT2']) else ''
+                col_a, col_b = emt_pairs[0]
+                val_1 = str(row[col_a]).strip() if col_a in row.index and pd.notna(row[col_a]) else ''
+                val_2 = str(row[col_b]).strip() if col_b in row.index and pd.notna(row[col_b]) else ''
                 emt_combined = f"{val_1} {val_2}".strip()
 
             # 寫入各欄位
